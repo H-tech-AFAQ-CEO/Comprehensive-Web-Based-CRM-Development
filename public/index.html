@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nexus CRM</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #07080f;
+      --bg2: #0d0f1c;
+      --bg3: #131629;
+      --bg4: #1a1e35;
+      --surface: #1e2340;
+      --surface2: #252b4a;
+      --surface3: #2d3358;
+      --border: #2a3060;
+      --border2: #384070;
+      --accent: #7c6aff;
+      --accent2: #5b4de0;
+      --accent3: #9d8fff;
+      --green: #22d3a5;
+      --red: #ff4d6d;
+      --orange: #ff9f43;
+      --blue: #4da6ff;
+      --text: #f0f2ff;
+      --text2: #a8afc9;
+      --text3: #6b7199;
+      --sbar: 220px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, .5);
+      --glow: 0 0 30px rgba(124, 106, 255, .18);
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      overflow: hidden
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700
+    }
+
+    button {
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: none;
+      outline: none
+    }
+
+    input,
+    select,
+    textarea {
+      font-family: 'DM Sans', sans-serif;
+      outline: none
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg2)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px
+    }
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .login-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .login-bg::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 106, 255, .15), transparent 70%);
+      top: -200px;
+      left: -200px;
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+
+    .login-bg::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 165, .08), transparent 70%);
+      bottom: -100px;
+      right: -100px;
+      animation: pulseGlow 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: .6
+      }
+
+      50% {
+        transform: scale(1.2);
+        opacity: 1
+      }
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      width: 420px;
+      box-shadow: var(--shadow), 0 0 60px rgba(124, 106, 255, .1);
+      animation: slideUp .6s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px
+    }
+
+    .login-logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(124, 106, 255, .4);
+    }
+
+    .login-logo-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: white
+    }
+
+    .login-logo h1 {
+      font-size: 22px;
+      letter-spacing: -0.5px
+    }
+
+    .login-logo span {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 400;
+      display: block;
+      margin-top: 1px
+    }
+
+    .login-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text2);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 7px
+    }
+
+    .login-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 18px;
+    }
+
+    .login-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 106, 255, .15)
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif;
+      transition: transform .15s, box-shadow .15s;
+      margin-top: 4px;
+      box-shadow: 0 4px 20px rgba(124, 106, 255, .35);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(124, 106, 255, .5)
+    }
+
+    .login-btn:active {
+      transform: translateY(0)
+    }
+
+    .login-hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.8
+    }
+
+    .login-hint code {
+      color: var(--accent3);
+      background: rgba(124, 106, 255, .08);
+      padding: 1px 5px;
+      border-radius: 4px
+    }
+
+    .login-error {
+      color: var(--red);
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none
+    }
+
+    #app {
+      display: flex;
+      height: 100vh;
+      opacity: 0;
+      transition: opacity .4s
+    }
+
+    #app.visible {
+      opacity: 1
+    }
+
+    .sidebar {
+      width: var(--sbar);
+      min-width: var(--sbar);
+      height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--accent)40%, transparent);
+      pointer-events: none;
+    }
+
+    .sb-head {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sb-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .sb-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(124, 106, 255, .35);
+    }
+
+    .sb-logo-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: white
+    }
+
+    .sb-logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px
+    }
+
+    .sb-logo-sub {
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 400;
+      letter-spacing: .5px
+    }
+
+    .sb-section {
+      padding: 14px 12px 6px
+    }
+
+    .sb-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 0 8px;
+      margin-bottom: 4px
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      color: var(--text2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sb-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+      transition: height .2s;
+    }
+
+    .sb-item:hover {
+      background: var(--bg3);
+      color: var(--text)
+    }
+
+    .sb-item.active {
+      background: rgba(124, 106, 255, .12);
+      color: var(--accent3)
+    }
+
+    .sb-item.active::before {
+      height: 60%
+    }
+
+    .sb-item svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: .7;
+      transition: opacity .15s
+    }
+
+    .sb-item.active svg,
+    .sb-item:hover svg {
+      opacity: 1
+    }
+
+    .sb-item-text {
+      font-size: 13px;
+      font-weight: 500
+    }
+
+    .sb-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 20px;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 77, 109, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 4px rgba(255, 77, 109, 0)
+      }
+    }
+
+    .sb-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 14px 12px
+    }
+
+    .sb-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background .15s
+    }
+
+    .sb-user:hover {
+      background: var(--bg3)
+    }
+
+    .sb-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .sb-user-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .sb-user-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .sb-user-role {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: capitalize
+    }
+
+    .sb-logout {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .15s;
+      flex-shrink: 0
+    }
+
+    .sb-logout:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: white
+    }
+
+    .sb-logout svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .topbar {
+      height: 58px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-left: 4px
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .topbar-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+
+    .topbar-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 2px 12px rgba(124, 106, 255, .3);
+    }
+
+    .topbar-btn.primary:hover {
+      box-shadow: 0 4px 20px rgba(124, 106, 255, .5);
+      transform: translateY(-1px)
+    }
+
+    .topbar-btn.secondary {
+      background: var(--surface);
+      color: var(--text2);
+      border: 1px solid var(--border)
+    }
+
+    .topbar-btn.secondary:hover {
+      background: var(--surface2);
+      color: var(--text)
+    }
+
+    .topbar-btn svg {
+      width: 15px;
+      height: 15px
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn .3s ease
+    }
+
+    .page.active {
+      display: block
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow)
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: .06;
+      transform: translate(20px, -20px);
+    }
+
+    .stat-card.green::after {
+      background: var(--green)
+    }
+
+    .stat-card.purple::after {
+      background: var(--accent)
+    }
+
+    .stat-card.red::after {
+      background: var(--red)
+    }
+
+    .stat-card.blue::after {
+      background: var(--blue)
+    }
+
+    .stat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-icon svg {
+      width: 20px;
+      height: 20px
+    }
+
+    .stat-icon.green {
+      background: rgba(34, 211, 165, .12);
+      color: var(--green)
+    }
+
+    .stat-icon.purple {
+      background: rgba(124, 106, 255, .12);
+      color: var(--accent)
+    }
+
+    .stat-icon.red {
+      background: rgba(255, 77, 109, .12);
+      color: var(--red)
+    }
+
+    .stat-icon.blue {
+      background: rgba(77, 166, 255, .12);
+      color: var(--blue)
+    }
+
+    .stat-icon.orange {
+      background: rgba(255, 159, 67, .12);
+      color: var(--orange)
+    }
+
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -1px
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text3);
+      font-weight: 400
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif
+    }
+
+    .card-body {
+      padding: 0
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    thead tr {
+      background: var(--bg3)
+    }
+
+    th {
+      padding: 11px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      white-space: nowrap
+    }
+
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text2);
+      vertical-align: middle
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, .015)
+    }
+
+    .td-primary {
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+      letter-spacing: .3px
+    }
+
+    .badge-green {
+      background: rgba(34, 211, 165, .12);
+      color: var(--green)
+    }
+
+    .badge-red {
+      background: rgba(255, 77, 109, .12);
+      color: var(--red)
+    }
+
+    .badge-orange {
+      background: rgba(255, 159, 67, .12);
+      color: var(--orange)
+    }
+
+    .badge-blue {
+      background: rgba(77, 166, 255, .12);
+      color: var(--blue)
+    }
+
+    .badge-purple {
+      background: rgba(124, 106, 255, .12);
+      color: var(--accent3)
+    }
+
+    .badge-gray {
+      background: rgba(255, 255, 255, .06);
+      color: var(--text3)
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface3);
+      color: var(--text)
+    }
+
+    .icon-btn.danger:hover {
+      background: rgba(255, 77, 109, .15);
+      border-color: rgba(255, 77, 109, .3);
+      color: var(--red)
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 24px
+    }
+
+    .pipeline-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 200px
+    }
+
+    .pipeline-col-head {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .pipeline-col-count {
+      background: var(--surface2);
+      color: var(--text2);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px
+    }
+
+    .pipeline-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .pipeline-item:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+      border-color: var(--accent)40
+    }
+
+    .pipeline-item-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px
+    }
+
+    .pipeline-item-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent3);
+      font-family: 'Syne', sans-serif
+    }
+
+    .pipeline-item-cust {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 3px
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap
+    }
+
+    .filter-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color .2s;
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent)
+    }
+
+    .filter-input option {
+      background: var(--bg2)
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      width: 520px;
+      max-width: calc(100vw - 40px);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6), var(--glow);
+      animation: modalIn .25s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .modal-head {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .modal-close:hover {
+      background: var(--surface3);
+      color: var(--text)
+    }
+
+    .modal-close svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .modal-body {
+      padding: 22px 24px
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .form-group {
+      margin-bottom: 16px
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      display: block
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 106, 255, .1)
+    }
+
+    .form-control option {
+      background: var(--bg2)
+    }
+
+    .modal-foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .15s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 2px 10px rgba(124, 106, 255, .3)
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 18px rgba(124, 106, 255, .5);
+      transform: translateY(-1px)
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text2);
+      border: 1px solid var(--border)
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface3);
+      color: var(--text)
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .inv-item-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.5fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .inv-add-row {
+      margin-top: 4px
+    }
+
+    .stock-bar-wrap {
+      background: var(--bg3);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-top: 5px
+    }
+
+    .stock-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .5s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .stock-bar.green {
+      background: var(--green)
+    }
+
+    .stock-bar.orange {
+      background: var(--orange)
+    }
+
+    .stock-bar.red {
+      background: var(--red)
+    }
+
+    .adj-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+
+    .adj-btn:hover {
+      background: var(--surface3)
+    }
+
+    .chart-bar-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 20px
+    }
+
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .chart-bar-label {
+      font-size: 12px;
+      color: var(--text2);
+      width: 120px;
+      flex-shrink: 0;
+      text-transform: capitalize
+    }
+
+    .chart-bar-track {
+      flex: 1;
+      background: var(--bg3);
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden
+    }
+
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      transition: width .8s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .chart-bar-val {
+      font-size: 12px;
+      color: var(--text3);
+      width: 80px;
+      text-align: right;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600
+    }
+
+    .alert-box {
+      background: rgba(255, 159, 67, .08);
+      border: 1px solid rgba(255, 159, 67, .2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--orange);
+    }
+
+    .alert-box svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text3)
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      opacity: .3;
+      margin: 0 auto 16px;
+      display: block
+    }
+
+    .empty-state p {
+      font-size: 14px
+    }
+
+    .scan-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(34, 211, 165, .1);
+      border: 1px solid rgba(34, 211, 165, .2);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .scan-btn:hover {
+      background: rgba(34, 211, 165, .18)
+    }
+
+    .scan-btn svg {
+      width: 15px;
+      height: 15px
+    }
+
+    .role-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 16px
+    }
+
+    .role-tag {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all .15s;
+    }
+
+    .role-tag.admin {
+      border-color: rgba(124, 106, 255, .4);
+      color: var(--accent3);
+      background: rgba(124, 106, 255, .08)
+    }
+
+    .role-tag.sales {
+      border-color: rgba(34, 211, 165, .4);
+      color: var(--green);
+      background: rgba(34, 211, 165, .08)
+    }
+
+    .role-tag.warehouse {
+      border-color: rgba(77, 166, 255, .4);
+      color: var(--blue);
+      background: rgba(77, 166, 255, .08)
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      gap: 16px;
+      transition: opacity .4s;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .toast {
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
+      animation: toastIn .25s cubic-bezier(.16, 1, .3, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 320px;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    .toast.success {
+      background: rgba(34, 211, 165, .15);
+      border: 1px solid rgba(34, 211, 165, .3);
+      color: var(--green)
+    }
+
+    .toast.error {
+      background: rgba(255, 77, 109, .15);
+      border: 1px solid rgba(255, 77, 109, .3);
+      color: var(--red)
+    }
+
+    .toast.info {
+      background: rgba(124, 106, 255, .15);
+      border: 1px solid rgba(124, 106, 255, .3);
+      color: var(--accent3)
+    }
+
+    .toast svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0
+    }
+
+    @media(max-width:900px) {
+      .sidebar {
+        position: fixed;
+        left: -250px;
+        z-index: 50;
+        transition: left .3s;
+        width: 220px
+      }
+
+      .sidebar.open {
+        left: 0
+      }
+
+      .grid2,
+      .grid3 {
+        grid-template-columns: 1fr
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(3, 1fr)
+      }
+
+      .inv-item-row {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      #mob-toggle {
+        display: flex
+      }
+    }
+
+    #mob-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #mob-toggle svg {
+      width: 18px;
+      height: 18px
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="login-screen">
+    <div class="login-bg"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <h1>NEXUS CRM</h1>
+          <span>Business Intelligence Platform</span>
+        </div>
+      </div>
+      <div class="login-error" id="login-err">Invalid email or password.</div>
+      <label class="login-label">Email Address</label>
+      <input class="login-input" id="login-email" type="email" placeholder="you@company.com" value="admin@nexus.com">
+      <label class="login-label">Password</label>
+      <input class="login-input" id="login-pass" type="password" placeholder="••••••••" value="admin123">
+      <button class="login-btn" onclick="doLogin()">Sign In to Nexus</button>
+      <div class="login-hint">
+        <b>Demo:</b> admin@nexus.com / admin123<br>
+        sales@nexus.com → sarah@nexus.com / sales123<br>
+        warehouse → mike@nexus.com / ware123
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <nav class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <div class="sb-logo">
+          <div class="sb-logo-icon">
+            <svg viewBox="0 0 24 24" fill="white">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div>
+            <div class="sb-logo-text">NEXUS</div>
+            <div class="sb-logo-sub">CRM PLATFORM</div>
+          </div>
+        </div>
+      </div>
+      <div id="sb-nav"></div>
+      <div class="sb-bottom">
+        <div class="sb-user" onclick="showPage('settings')">
+          <div class="sb-avatar" id="sb-av">A</div>
+          <div class="sb-user-info">
+            <div class="sb-user-name" id="sb-uname">Loading</div>
+            <div class="sb-user-role" id="sb-urole">role</div>
+          </div>
+          <button class="sb-logout" onclick="event.stopPropagation();doLogout()" title="Sign Out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <button id="mob-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div>
+          <span class="topbar-title" id="topbar-title">Dashboard</span>
+          <span class="topbar-sub" id="topbar-sub">Overview</span>
+        </div>
+        <div class="topbar-right" id="topbar-actions"></div>
+      </div>
+
+      <div class="content">
+        <div class="page active" id="page-dashboard">
+          <div class="card" style="margin-bottom:24px">
+            <div class="card-header">
+              <span class="card-title">Date Range Filter</span>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;padding:16px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">From Date</label>
+                <input type="date" id="dash-from" class="form-control" style="width:150px">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">To Date</label>
+                <input type="date" id="dash-to" class="form-control" style="width:150px">
+              </div>
+              <button class="btn btn-primary" onclick="loadDashboard()" style="margin-top:18px">Apply Filter</button>
+              <button class="btn btn-secondary" onclick="clearDateFilter()" style="margin-top:18px">Clear</button>
+            </div>
+          </div>
+          <div class="stats-grid" id="dash-stats"></div>
+          <div class="grid2" style="margin-bottom:24px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Pipeline by Stage</span></div>
+              <div class="chart-bar-grid" id="dash-pipeline-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Revenue by Product</span></div>
+              <div class="chart-bar-grid" id="dash-product-chart"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Deals</span>
+              <span class="badge badge-purple" id="dash-deal-count">0 deals</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Deal</th>
+                    <th>Customer</th>
+                    <th>Value</th>
+                    <th>Stage</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-deals-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-pipeline">
+          <div class="filter-bar">
+            <select class="filter-input" id="pf-stage" onchange="loadPipeline()">
+              <option value="">All Stages</option>
+              <option value="new">New</option>
+              <option value="qualified">Qualified</option>
+              <option value="proposal">Proposal</option>
+              <option value="negotiation">Negotiation</option>
+              <option value="closed_won">Won</option>
+              <option value="closed_lost">Lost</option>
+            </select>
+            <input class="filter-input" id="pf-from" type="date" onchange="loadPipeline()" placeholder="From">
+            <input class="filter-input" id="pf-to" type="date" onchange="loadPipeline()" placeholder="To">
+          </div>
+          <div class="pipeline" id="pipeline-board"></div>
+        </div>
+
+        <div class="page" id="page-leads">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">All Leads</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Value</th>
+                    <th>Stage</th>
+                    <th>Date</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="leads-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-customers">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Customer Directory</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Company</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-inventory">
+          <div id="inv-alerts"></div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Inventory Management</span>
+              <div class="scan-btn" onclick="fakeScan()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M7 7h2v10H7zM11 7h2v10h-2zM15 7h1v10h-1z" />
+                </svg>
+                Barcode Scan
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Min Stock</th>
+                    <th>Price</th>
+                    <th>Adjust</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-invoices">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Invoice Management</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Number</th>
+                    <th>Customer</th>
+                    <th>Subtotal</th>
+                    <th>Tax</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Due</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-users">
+          <div class="card">
+            <div class="card-header"><span class="card-title">User Management</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-settings">
+          <div class="card" style="max-width:600px">
+            <div class="card-header"><span class="card-title">System Settings</span></div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">Company Name</label>
+                <input class="form-control" value="Nexus Technologies Ltd" id="set-company">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tax Rate (%)</label>
+                <input class="form-control" type="number" value="15" id="set-tax">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default Currency</label>
+                <select class="form-control" id="set-currency">
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="PKR">PKR (₨)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role Access Permissions Matrix</label>
+                <table style="width:100%;border-collapse:collapse;font-size:13px;background:var(--bg3);border-radius:9px;overflow:hidden">
+                  <thead>
+                    <tr style="background:var(--surface2)">
+                      <th style="padding:10px;text-align:left;border:1px solid var(--border)">Module</th>
+                      <th style="padding:10px;text-align:center;border:1px solid var(--border)">Admin</th>
+                      <th style="padding:10px;text-align:center;border:1px solid var(--border)">Sales</th>
+                      <th style="padding:10px;text-align:center;border:1px solid var(--border)">Warehouse</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Dashboard</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Pipeline</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Leads</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Customers</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Inventory</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Invoices</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Users</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                    <tr><td style="padding:8px;border:1px solid var(--border)">Settings</td><td style="padding:8px;border:1px solid var(--border);text-align:center">✓</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td><td style="padding:8px;border:1px solid var(--border);text-align:center">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <button class="btn btn-primary" onclick="saveSettings()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  style="width:14px;height:14px">
+                  <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                  <polyline points="17,21 17,13 7,13 7,21" />
+                  <polyline points="7,3 7,8 15,8" />
+                </svg>
+                Save Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="modal-title">Modal</span>
+        <button class="modal-close" onclick="closeModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    const API = '';
+    let token = null;
+    let currentUser = null;
+    let customers = [];
+    let products = [];
+    let settings = { company: 'Nexus Technologies Ltd', taxRate: 15, currency: 'USD' };
+    let scanVideo, scanCanvas, scanStream;
+
+    const STAGES = ['new', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost'];
+    const STAGE_COLORS = { new: 'gray', qualified: 'blue', proposal: 'purple', negotiation: 'orange', closed_won: 'green', closed_lost: 'red' };
+    const NAV_ALL = [
+      { id: 'dashboard', label: 'Dashboard', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/>', roles: ['admin', 'sales'] },
+      { id: 'pipeline', label: 'Pipeline', icon: '<rect x="2" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="18" y="13" width="4" height="8"/>', roles: ['admin', 'sales'] },
+      { id: 'leads', label: 'Leads', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>', roles: ['admin', 'sales'] },
+      { id: 'customers', label: 'Customers', icon: '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>', roles: ['admin', 'sales'] },
+      { id: 'inventory', label: 'Inventory', icon: '<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>', roles: ['admin', 'warehouse'] },
+      { id: 'invoices', label: 'Invoices', icon: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>', roles: ['admin', 'sales'] },
+      { id: 'users', label: 'Users', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/>', roles: ['admin'] },
+      { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>', roles: ['admin'] },
+    ];
+
+    async function api(method, path, body) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (token) opts.headers.Authorization = 'Bearer ' + token;
+      if (body) opts.body = JSON.stringify(body);
+      const r = await fetch(API + path, opts);
+      if (!r.ok) throw await r.json();
+      return r.json();
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-err');
+      err.style.display = 'none';
+      try {
+        const data = await api('POST', '/api/auth/login', { email, password: pass });
+        token = data.token;
+        currentUser = data.user;
+        
+        // Save session to localStorage for persistence
+        localStorage.setItem('nexus_token', token);
+        localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+        
+        document.getElementById('login-screen').style.display = 'none';
+        initApp();
+      } catch {
+        err.style.display = 'block';
+      }
+    }
+
+    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    function doLogout() {
+      token = null; currentUser = null;
+      
+      // Clear session from localStorage
+      localStorage.removeItem('nexus_token');
+      localStorage.removeItem('nexus_user');
+      
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('app').classList.remove('visible');
+    }
+
+    function initApp() {
+      loadSettings();
+      const app = document.getElementById('app');
+      app.classList.add('visible');
+      document.getElementById('sb-uname').textContent = currentUser.name;
+      document.getElementById('sb-urole').textContent = currentUser.role;
+      document.getElementById('sb-av').textContent = currentUser.name[0].toUpperCase();
+      buildNav();
+      loadMasterData();
+      const firstPage = NAV_ALL.find(n => n.roles.includes(currentUser.role));
+      if (firstPage) showPage(firstPage.id);
+    }
+
+   function loadSettings() {
+     try {
+       // Try fetch from API first
+       fetch(API + '/api/settings', {
+         headers: { 'Authorization': 'Bearer ' + token }
+       }).then(r => r.json()).then(s => {
+         if (s && s.company_name) {
+           settings = {
+             company: s.company_name,
+             taxRate: parseFloat(s.tax_rate) || 15,
+             currency: s.currency || 'USD'
+           };
+           localStorage.setItem('nexus_settings', JSON.stringify(settings));
+         } else {
+           // Fallback to localStorage
+           const local = localStorage.getItem('nexus_settings');
+           if (local) settings = JSON.parse(local);
+         }
+         applySettings();
+       }).catch(() => {
+         // Fallback to localStorage if API fails
+         const local = localStorage.getItem('nexus_settings');
+         if (local) settings = JSON.parse(local);
+         applySettings();
+       });
+     } catch {
+       const local = localStorage.getItem('nexus_settings');
+       if (local) settings = JSON.parse(local);
+       applySettings();
+     }
+   }
+   
+   function applySettings() {
+     document.getElementById('set-company').value = settings.company || 'Nexus Technologies Ltd';
+     document.getElementById('set-tax').value = settings.taxRate || 15;
+     document.getElementById('set-currency').value = settings.currency || 'USD';
+   }
+
+   function saveSettings() {
+     settings = {
+       company: document.getElementById('set-company').value,
+       taxRate: +document.getElementById('set-tax').value,
+       currency: document.getElementById('set-currency').value
+     };
+     localStorage.setItem('nexus_settings', JSON.stringify(settings));
+     // Persist to backend as admin
+     if (currentUser.role === 'admin') {
+       api('PUT', '/api/settings', {
+         company_name: settings.company,
+         tax_rate: settings.taxRate,
+         currency: settings.currency
+       }).catch(err => {
+         toast('Failed to save settings to server', 'error');
+         console.error(err);
+       });
+     }
+     toast('Settings saved successfully', 'success');
+     loadDashboard();
+   }
+
+    function getCurrencySymbol() {
+      const syms = { USD: '$', EUR: '€', GBP: '£', PKR: '₨' };
+      return syms[settings.currency] || '$';
+    }
+
+    function fmtMoney(n) {
+      return getCurrencySymbol() + fmt(n);
+    }
+
+    function buildNav() {
+      const nav = document.getElementById('sb-nav');
+      nav.innerHTML = '';
+      const sections = [
+        { label: 'Sales', items: ['dashboard', 'pipeline', 'leads', 'customers'] },
+        { label: 'Operations', items: ['inventory', 'invoices'] },
+        { label: 'Admin', items: ['users', 'settings'] }
+      ];
+      sections.forEach(sec => {
+        const items = sec.items.filter(id => {
+          const n = NAV_ALL.find(x => x.id === id);
+          return n && n.roles.includes(currentUser.role);
+        });
+        if (!items.length) return;
+        const secEl = document.createElement('div');
+        secEl.className = 'sb-section';
+        secEl.innerHTML = `<div class="sb-section-label">${sec.label}</div>`;
+        items.forEach(id => {
+          const n = NAV_ALL.find(x => x.id === id);
+          const el = document.createElement('div');
+          el.className = 'sb-item';
+          el.id = 'nav-' + id;
+          el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${n.icon}</svg><span class="sb-item-text">${n.label}</span>`;
+          if (id === 'inventory') el.innerHTML += '<span class="sb-badge" id="inv-badge" style="display:none">!</span>';
+          el.addEventListener('click', () => showPage(id));
+          secEl.appendChild(el);
+        });
+        nav.appendChild(secEl);
+      });
+    }
+
+    async function loadMasterData() {
+      try {
+        [customers, products] = await Promise.all([
+          currentUser.role !== 'warehouse' ? api('GET', '/api/customers') : Promise.resolve([]),
+          api('GET', '/api/products')
+        ]);
+        checkAlerts();
+      } catch { }
+    }
+
+    async function checkAlerts() {
+      try {
+        const alerts = await api('GET', '/api/inventory/alerts');
+        const badge = document.getElementById('inv-badge');
+        if (badge) badge.style.display = alerts.length ? 'inline' : 'none';
+      } catch { }
+    }
+
+    function showPage(id) {
+      // Stop dashboard auto-refresh when leaving dashboard
+      if (dashboardRefreshInterval) {
+        stopDashboardAutoRefresh();
+      }
+      
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+      const page = document.getElementById('page-' + id);
+      if (page) page.classList.add('active');
+      const nav = document.getElementById('nav-' + id);
+      if (nav) nav.classList.add('active');
+      const n = NAV_ALL.find(x => x.id === id);
+      document.getElementById('topbar-title').textContent = n ? n.label : id;
+      document.getElementById('topbar-sub').textContent = '';
+      document.getElementById('topbar-actions').innerHTML = '';
+      const actions = document.getElementById('topbar-actions');
+      if (id === 'dashboard') { 
+        loadDashboard(); 
+        startDashboardAutoRefresh(); // Start auto-refresh for dashboard
+        actions.innerHTML += '<button class="topbar-btn secondary" onclick="exportSalesReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Sales Report</button>'; 
+      }
+       else if (id === 'pipeline') { loadPipeline(); actions.innerHTML += '<button class="topbar-btn secondary" onclick="exportPipelineCSV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button>'; }
+       else if (id === 'leads') {
+         loadLeads();
+         actions.innerHTML = `
+           <button class="topbar-btn primary" onclick="addLeadModal()">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+             New Lead
+           </button>
+           <button class="topbar-btn secondary" onclick="exportLeadsCSV()">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+             Export CSV
+           </button>
+         `;
+       }
+      else if (id === 'customers') { loadCustomers(); if (currentUser.role !== 'warehouse') renderTopBtn(actions, 'New Customer', addCustomerModal); }
+       else if (id === 'inventory') {
+         loadInventory();
+         let btns = '';
+         if (currentUser.role !== 'sales') {
+           btns += `
+             <button class="topbar-btn primary" onclick="addProductModal()">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+               New Product
+             </button>
+           `;
+         }
+         btns += `
+           <button class="topbar-btn secondary" onclick="exportInventoryCSV()">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+             Export CSV
+           </button>
+         `;
+         actions.innerHTML = btns;
+       }
+       else if (id === 'invoices') {
+         loadInvoices();
+         actions.innerHTML = `
+           <button class="topbar-btn primary" onclick="addInvoiceModal()">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+             New Invoice
+           </button>
+           <button class="topbar-btn secondary" onclick="exportInvoicesCSV()">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+             Export CSV
+           </button>
+         `;
+       }
+      else if (id === 'users') { loadUsers(); renderTopBtn(actions, 'New User', addUserModal); }
+      sidebar: document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function renderTopBtn(el, label, fn) {
+      const btn = document.createElement('button');
+      btn.className = 'topbar-btn primary';
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${label}`;
+      btn.onclick = fn;
+      el.appendChild(btn);
+    }
+
+    function clearDateFilter() {
+      document.getElementById('dash-from').value = '';
+      document.getElementById('dash-to').value = '';
+      loadDashboard();
+    }
+
+    let dashboardRefreshInterval = null;
+
+    async function loadDashboard() {
+      try {
+        const from = document.getElementById('dash-from')?.value;
+        const to = document.getElementById('dash-to')?.value;
+        let allLeads = await api('GET', '/api/leads');
+        
+        // Apply date filtering
+        if (from) allLeads = allLeads.filter(l => l.createdAt >= from);
+        if (to) allLeads = allLeads.filter(l => l.createdAt <= to);
+        
+        // Calculate dashboard stats from filtered leads
+        if (currentUser.role === 'sales') allLeads = allLeads.filter(l => l.repId === currentUser.id);
+        
+        const totalPipeline = allLeads.reduce((s, l) => s + l.value, 0);
+        const won = allLeads.filter(l => l.stage === 'closed_won');
+        const wonValue = won.reduce((s, l) => s + l.value, 0);
+        const byStage = ['new', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost'].map(stage => ({
+          stage, count: allLeads.filter(l => l.stage === stage).length, value: allLeads.filter(l => l.stage === stage).reduce((s, l) => s + l.value, 0)
+        }));
+        const byProduct = [...new Set(allLeads.map(l => l.product))].map(p => ({
+          product: p, count: allLeads.filter(l => l.product === p).length, value: allLeads.filter(l => l.product === p).reduce((s, l) => s + l.value, 0)
+        }));
+        
+        const d = { totalPipeline, wonValue, totalLeads: allLeads.length, wonCount: won.length, byStage, byProduct };
+        const stats = document.getElementById('dash-stats');
+        const inv = await api('GET', '/api/invoices');
+        const totalInv = inv.reduce((s, i) => s + i.total, 0);
+        const lowStock = products.filter(p => p.stock <= p.minStock && p.unit !== 'license').length;
+        stats.innerHTML = `
+      ${statCard('Total Pipeline', fmtMoney(d.totalPipeline), 'purple', '<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>')}
+      ${statCard('Won Revenue', fmtMoney(d.wonValue), 'green', '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>')}
+      ${statCard('Active Leads', d.totalLeads, 'blue', '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/>')}
+      ${statCard('Invoiced', fmtMoney(totalInv), 'orange', '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>')}
+      ${lowStock ? statCard('Low Stock', lowStock, 'red', '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01  y2="17"/>') : ''}
+    `;
+        const maxStage = Math.max(...d.byStage.map(s => s.value), 1);
+        document.getElementById('dash-pipeline-chart').innerHTML = d.byStage.map(s =>
+          `<div class="chart-bar-row"><span class="chart-bar-label">${s.stage.replace('_', ' ')}</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(s.value / maxStage * 100).toFixed(1)}%"></div></div><span class="chart-bar-val">$${fmt(s.value)}</span></div>`
+        ).join('');
+        const maxProd = Math.max(...d.byProduct.map(p => p.value), 1);
+        document.getElementById('dash-product-chart').innerHTML = d.byProduct.map(p =>
+          `<div class="chart-bar-row"><span class="chart-bar-label">${p.product}</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(p.value / maxProd * 100).toFixed(1)}%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div><span class="chart-bar-val">$${fmt(p.value)}</span></div>`
+        ).join('');
+        const recentLeads = await api('GET', '/api/leads');
+        document.getElementById('dash-deal-count').textContent = recentLeads.length + ' deals';
+        document.getElementById('dash-deals-tbody').innerHTML = recentLeads.slice(0, 8).map(l => {
+          const c = customers.find(x => x.id === l.customerId);
+          return `<tr><td class="td-primary">${l.title}</td><td>${c?.name || '-'}</td><td style="color:var(--accent3);font-family:'Syne',sans-serif;font-weight:600">$${fmt(l.value)}</td><td><span class="badge badge-${STAGE_COLORS[l.stage] || 'gray'}">${l.stage.replace('_', ' ')}</span></td><td style="color:var(--text3)">${l.createdAt}</td></tr>`;
+        }).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // Start real-time dashboard refresh
+    function startDashboardAutoRefresh() {
+      // Clear existing interval
+      if (dashboardRefreshInterval) {
+        clearInterval(dashboardRefreshInterval);
+      }
+      
+      // Refresh dashboard every 30 seconds
+      dashboardRefreshInterval = setInterval(() => {
+        // Only refresh if dashboard page is active
+        if (document.getElementById('page-dashboard').classList.contains('active')) {
+          loadDashboard();
+        }
+      }, 30000); // 30 seconds
+    }
+
+    // Stop dashboard auto-refresh
+    function stopDashboardAutoRefresh() {
+      if (dashboardRefreshInterval) {
+        clearInterval(dashboardRefreshInterval);
+        dashboardRefreshInterval = null;
+      }
+    }
+
+    function statCard(label, val, color, icon) {
+      return `<div class="stat-card ${color}"><div class="stat-icon ${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${icon}</svg></div><div class="stat-val">${val}</div><div class="stat-label">${label}</div></div>`;
+    }
+
+    async function loadPipeline() {
+      try {
+        const params = new URLSearchParams();
+        const s = document.getElementById('pf-stage')?.value;
+        const f = document.getElementById('pf-from')?.value;
+        const t = document.getElementById('pf-to')?.value;
+        if (s) params.set('stage', s);
+        if (f) params.set('from', f);
+        if (t) params.set('to', t);
+        const leads = await api('GET', '/api/leads?' + params);
+        const board = document.getElementById('pipeline-board');
+        const stagesToShow = s ? [s] : STAGES;
+        board.style.gridTemplateColumns = `repeat(${stagesToShow.length},1fr)`;
+        board.innerHTML = stagesToShow.map(stage => {
+          const stageLeads = leads.filter(l => l.stage === stage);
+          const total = stageLeads.reduce((s, l) => s + l.value, 0);
+          return `<div class="pipeline-col">
+        <div class="pipeline-col-head">${stage.replace('_', ' ')}<span class="pipeline-col-count">${stageLeads.length}</span></div>
+        <div style="font-size:11px;color:var(--accent3);margin-bottom:10px;font-family:'Syne',sans-serif;font-weight:600">$${fmt(total)}</div>
+        ${stageLeads.map(l => {
+            const c = customers.find(x => x.id === l.customerId);
+            return `<div class="pipeline-item" onclick="editLeadModal(${l.id})">
+            <div class="pipeline-item-title">${l.title}</div>
+            <div class="pipeline-item-val">$${fmt(l.value)}</div>
+            <div class="pipeline-item-cust">${c?.name || 'Unknown'}</div>
+          </div>`;
+          }).join('')}
+      </div>`;
+        }).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadLeads() {
+      try {
+        const leads = await api('GET', '/api/leads');
+        document.getElementById('leads-tbody').innerHTML = leads.map(l => {
+          const c = customers.find(x => x.id === l.customerId);
+          return `<tr>
+        <td class="td-primary">${l.title}</td>
+        <td>${c?.name || '-'}</td>
+        <td><span class="badge badge-blue">${l.product || '-'}</span></td>
+        <td style="color:var(--accent3);font-family:'Syne',sans-serif;font-weight:600">$${fmt(l.value)}</td>
+        <td><span class="badge badge-${STAGE_COLORS[l.stage] || 'gray'}">${l.stage.replace('_', ' ')}</span></td>
+        <td style="color:var(--text3)">${l.createdAt}</td>
+        <td>
+          <button class="icon-btn" onclick="editLeadModal(${l.id})" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          ${currentUser.role === 'admin' ? `<button class="icon-btn danger" onclick="deleteLead(${l.id})" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>` : ''}
+        </td>
+      </tr>`;
+        }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:40px">No leads yet</td></tr>';
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadCustomers() {
+      try {
+        const custs = await api('GET', '/api/customers');
+        customers = custs;
+        document.getElementById('customers-tbody').innerHTML = custs.map(c =>
+          `<tr>
+        <td class="td-primary">${c.name}</td>
+        <td>${c.company}</td>
+        <td style="color:var(--text3)">${c.email}</td>
+        <td style="color:var(--text3)">${c.phone}</td>
+        <td>
+          <button class="icon-btn" onclick="editCustomerModal(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          ${currentUser.role === 'admin' ? `<button class="icon-btn danger" onclick="deleteCustomer(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>` : ''}
+        </td>
+      </tr>`
+        ).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadInventory() {
+      try {
+        const prods = await api('GET', '/api/products');
+        products = prods;
+        const alerts = prods.filter(p => p.stock <= p.minStock && p.unit !== 'license');
+        const alertsEl = document.getElementById('inv-alerts');
+        alertsEl.innerHTML = alerts.length ? `<div class="alert-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>${alerts.length} product(s) are below minimum stock level: ${alerts.map(p => p.name).join(', ')}</div>` : '';
+        document.getElementById('inventory-tbody').innerHTML = prods.map(p => {
+          const pct = p.minStock > 0 ? Math.min(100, (p.stock / (p.minStock * 2)) * 100) : (p.stock > 0 ? 100 : 0);
+          const barColor = p.stock <= p.minStock ? 'red' : p.stock <= p.minStock * 1.5 ? 'orange' : 'green';
+          return `<tr>
+        <td class="td-primary">${p.name}</td>
+        <td style="color:var(--text3);font-family:'DM Mono',monospace;font-size:12px">${p.sku}</td>
+        <td><span class="badge badge-purple">${p.category}</span></td>
+        <td>
+          <div style="font-weight:600;color:var(--text)">${p.stock} ${p.unit}</div>
+          <div class="stock-bar-wrap"><div class="stock-bar ${barColor}" style="width:${pct}%"></div></div>
+        </td>
+        <td style="color:var(--text3)">${p.minStock}</td>
+        <td style="color:var(--accent3);font-family:'Syne',sans-serif;font-weight:600">$${fmt(p.price)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="adj-btn" onclick="adjustStock(${p.id},-1)">−</button>
+            <button class="adj-btn" onclick="adjustStock(${p.id},1)">+</button>
+            <button class="icon-btn" onclick="editProductModal(${p.id})" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          </div>
+        </td>
+      </tr>`;
+        }).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    async function adjustStock(id, delta) {
+      try {
+        await api('POST', `/api/products/${id}/adjust`, { delta });
+        loadInventory();
+        toast('Stock updated', 'success');
+      } catch { toast('Error adjusting stock', 'error'); }
+    }
+
+    async function loadInvoices() {
+      try {
+        const invs = await api('GET', '/api/invoices');
+        document.getElementById('invoices-tbody').innerHTML = invs.map(inv => {
+          const c = customers.find(x => x.id === inv.customerId);
+          const statusColors = { draft: 'gray', sent: 'blue', paid: 'green', overdue: 'red' };
+          return `<tr>
+        <td class="td-primary" style="font-family:'Syne',sans-serif">${inv.number}</td>
+        <td>${c?.name || 'Unknown'}</td>
+        <td>$${fmt(inv.subtotal)}</td>
+        <td style="color:var(--text3)">$${fmt(inv.tax)}</td>
+        <td style="color:var(--accent3);font-family:'Syne',sans-serif;font-weight:700">$${fmt(inv.total)}</td>
+        <td><span class="badge badge-${statusColors[inv.status] || 'gray'}">${inv.status}</span></td>
+        <td style="color:var(--text3)">${inv.dueAt || '-'}</td>
+        <td style="display:flex;gap:6px;align-items:center">
+          <button class="icon-btn" onclick="changeInvStatus(${inv.id})" title="Update Status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button>
+          <button class="icon-btn" onclick="viewInvPdf(${inv.id})" title="View PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></button>
+        </td>
+      </tr>`;
+        }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:40px">No invoices yet</td></tr>';
+      } catch (e) { console.error(e); }
+    }
+
+    async function changeInvStatus(id) {
+      const invs = await api('GET', '/api/invoices');
+      const inv = invs.find(i => i.id === id);
+      if (!inv) return;
+      const statuses = ['draft', 'sent', 'paid', 'overdue'];
+      const next = statuses[(statuses.indexOf(inv.status) + 1) % statuses.length];
+      await api('PUT', `/api/invoices/${id}`, { status: next });
+      loadInvoices();
+      toast(`Invoice marked as ${next}`, 'info');
+    }
+
+    function viewInvPdf(id) {
+      printInvoice(id);
+    }
+
+    function exportInvoicePdf(id) {
+      printInvoice(id);
+    }
+
+    async function loadUsers() {
+      try {
+        const users = await api('GET', '/api/users');
+        document.getElementById('users-tbody').innerHTML = users.map(u =>
+          `<tr>
+        <td class="td-primary">${u.name}</td>
+        <td style="color:var(--text3)">${u.email}</td>
+        <td><span class="badge badge-${u.role === 'admin' ? 'purple' : u.role === 'sales' ? 'green' : 'blue'}">${u.role}</span></td>
+        <td>
+          <button class="icon-btn" onclick="editUserModal(${u.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          ${u.id !== currentUser.id ? `<button class="icon-btn danger" onclick="deleteUser(${u.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>` : ''}
+        </td>
+      </tr>`
+        ).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
+
+    function customerOptions(sel) {
+      return customers.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${c.name}</option>`).join('');
+    }
+    function productOptions() {
+      return products.map(p => `<option value="${p.id}">${p.name} — $${fmt(p.price)}</option>`).join('');
+    }
+
+    function addLeadModal() {
+      openModal('New Lead', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Title</label><input class="form-control" id="fl-title" placeholder="Deal name"></div>
+        <div class="form-group"><label class="form-label">Value ($)</label><input class="form-control" id="fl-val" type="number" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Customer</label><select class="form-control" id="fl-cust">${customerOptions()}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Product</label><input class="form-control" id="fl-prod" placeholder="Product name"></div>
+        <div class="form-group"><label class="form-label">Stage</label><select class="form-control" id="fl-stage">${STAGES.map(s => `<option value="${s}">${s.replace('_', ' ')}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLead()">Create Lead</button>
+    </div>
+  `);
+    }
+
+    async function saveLead() {
+      const body = {
+        title: document.getElementById('fl-title').value,
+        value: +document.getElementById('fl-val').value,
+        customerId: +document.getElementById('fl-cust').value,
+        product: document.getElementById('fl-prod').value,
+        stage: document.getElementById('fl-stage').value
+      };
+      try {
+        await api('POST', '/api/leads', body);
+        closeModal(); loadLeads(); if (document.getElementById('page-pipeline').classList.contains('active')) loadPipeline();
+        toast('Lead created', 'success');
+      } catch { toast('Error creating lead', 'error'); }
+    }
+
+    async function editLeadModal(id) {
+      const leads = await api('GET', '/api/leads');
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      openModal('Edit Lead', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Title</label><input class="form-control" id="el-title" value="${l.title}"></div>
+        <div class="form-group"><label class="form-label">Value ($)</label><input class="form-control" id="el-val" type="number" value="${l.value}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Customer</label><select class="form-control" id="el-cust">${customerOptions(l.customerId)}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Product</label><input class="form-control" id="el-prod" value="${l.product || ''}"></div>
+        <div class="form-group"><label class="form-label">Stage</label><select class="form-control" id="el-stage">${STAGES.map(s => `<option value="${s}" ${s === l.stage ? 'selected' : ''}>${s.replace('_', ' ')}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="updateLead(${id})">Update Lead</button>
+    </div>
+  `);
+    }
+
+    async function updateLead(id) {
+      const body = {
+        title: document.getElementById('el-title').value,
+        value: +document.getElementById('el-val').value,
+        customerId: +document.getElementById('el-cust').value,
+        product: document.getElementById('el-prod').value,
+        stage: document.getElementById('el-stage').value
+      };
+      try {
+        await api('PUT', '/api/leads/' + id, body);
+        closeModal(); loadLeads(); if (document.getElementById('page-pipeline').classList.contains('active')) loadPipeline();
+        if (document.getElementById('page-dashboard').classList.contains('active')) loadDashboard();
+        toast('Lead updated', 'success');
+      } catch { toast('Error updating lead', 'error'); }
+    }
+
+    async function deleteLead(id) {
+      if (!confirm('Delete this lead?')) return;
+      try { await api('DELETE', '/api/leads/' + id); loadLeads(); toast('Lead deleted', 'info'); } catch { toast('Error', 'error'); }
+    }
+
+    function addCustomerModal() {
+      openModal('New Customer', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="fc-name" placeholder="John Smith"></div>
+        <div class="form-group"><label class="form-label">Company</label><input class="form-control" id="fc-company" placeholder="Acme Inc"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="fc-email" type="email"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="fc-phone" placeholder="+1-555-0000"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="fc-addr" placeholder="123 Main St, City"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Add Customer</button>
+    </div>
+  `);
+    }
+
+    async function saveCustomer() {
+      const body = { name: document.getElementById('fc-name').value, company: document.getElementById('fc-company').value, email: document.getElementById('fc-email').value, phone: document.getElementById('fc-phone').value, address: document.getElementById('fc-addr').value };
+      try { const c = await api('POST', '/api/customers', body); customers.push(c); closeModal(); loadCustomers(); toast('Customer added', 'success'); } catch { toast('Error', 'error'); }
+    }
+
+    async function editCustomerModal(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      openModal('Edit Customer', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="ec-name" value="${c.name}"></div>
+        <div class="form-group"><label class="form-label">Company</label><input class="form-control" id="ec-company" value="${c.company}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="ec-email" value="${c.email}"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="ec-phone" value="${c.phone}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="ec-addr" value="${c.address || ''}"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="updateCustomer(${id})">Save Changes</button>
+    </div>
+  `);
+    }
+
+    async function updateCustomer(id) {
+      const body = { name: document.getElementById('ec-name').value, company: document.getElementById('ec-company').value, email: document.getElementById('ec-email').value, phone: document.getElementById('ec-phone').value, address: document.getElementById('ec-addr').value };
+      try { const c = await api('PUT', '/api/customers/' + id, body); Object.assign(customers.find(x => x.id === id) || {}, c); closeModal(); loadCustomers(); toast('Customer updated', 'success'); } catch { toast('Error', 'error'); }
+    }
+
+    async function deleteCustomer(id) {
+      if (!confirm('Delete this customer?')) return;
+      try { await api('DELETE', '/api/customers/' + id); customers = customers.filter(c => c.id !== id); loadCustomers(); toast('Deleted', 'info'); } catch { toast('Error', 'error'); }
+    }
+
+    function addProductModal() {
+      openModal('New Product', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Product Name</label><input class="form-control" id="fp-name"></div>
+        <div class="form-group"><label class="form-label">SKU</label><input class="form-control" id="fp-sku"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Category</label><select class="form-control" id="fp-cat"><option>Hardware</option><option>Software</option><option>Accessories</option></select></div>
+        <div class="form-group"><label class="form-label">Unit</label><select class="form-control" id="fp-unit"><option>unit</option><option>license</option><option>box</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Price ($)</label><input class="form-control" id="fp-price" type="number"></div>
+        <div class="form-group"><label class="form-label">Initial Stock</label><input class="form-control" id="fp-stock" type="number" value="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Min Stock Alert</label><input class="form-control" id="fp-min" type="number" value="5"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Add Product</button>
+    </div>
+  `);
+    }
+
+    async function saveProduct() {
+      const body = { name: document.getElementById('fp-name').value, sku: document.getElementById('fp-sku').value, category: document.getElementById('fp-cat').value, unit: document.getElementById('fp-unit').value, price: +document.getElementById('fp-price').value, stock: +document.getElementById('fp-stock').value, minStock: +document.getElementById('fp-min').value };
+      try { const p = await api('POST', '/api/products', body); products.push(p); closeModal(); loadInventory(); toast('Product added', 'success'); } catch { toast('Error', 'error'); }
+    }
+
+     async function editProductModal(id) {
+       const p = products.find(x => x.id === id);
+       if (!p) return;
+       openModal('Edit Product', `
+     <div class="modal-body">
+       <div class="form-row">
+         <div class="form-group"><label class="form-label">Product Name</label><input class="form-control" id="ep-name" value="${p.name}"></div>
+         <div class="form-group"><label class="form-label">SKU</label><input class="form-control" id="ep-sku" value="${p.sku}"></div>
+       </div>
+       <div class="form-row">
+         <div class="form-group"><label class="form-label">Category</label><select class="form-control" id="ep-cat"><option ${p.category==='Hardware'?'selected':''}>Hardware</option><option ${p.category==='Software'?'selected':''}>Software</option><option ${p.category==='Accessories'?'selected':''}>Accessories</option></select></div>
+         <div class="form-group"><label class="form-label">Unit</label><select class="form-control" id="ep-unit"><option ${p.unit==='unit'?'selected':''}>unit</option><option ${p.unit==='license'?'selected':''}>license</option><option ${p.unit==='box'?'selected':''}>box</option></select></div>
+       </div>
+       <div class="form-row">
+         <div class="form-group"><label class="form-label">Price ($)</label><input class="form-control" id="ep-price" type="number" value="${p.price}"></div>
+         <div class="form-group"><label class="form-label">Current Stock</label><input class="form-control" id="ep-stock" type="number" value="${p.stock}"></div>
+       </div>
+       <div class="form-group"><label class="form-label">Min Stock Alert</label><input class="form-control" id="ep-min" type="number" value="${p.minStock}"></div>
+     </div>
+     <div class="modal-foot">
+       <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+       <button class="btn btn-primary" onclick="updateProduct(${id})">Save</button>
+     </div>
+   `);
+     }
+
+     async function updateProduct(id) {
+       const body = {
+         name: document.getElementById('ep-name').value,
+         sku: document.getElementById('ep-sku').value,
+         category: document.getElementById('ep-cat').value,
+         unit: document.getElementById('ep-unit').value,
+         price: +document.getElementById('ep-price').value,
+         stock: +document.getElementById('ep-stock').value,
+         minStock: +document.getElementById('ep-min').value
+       };
+       try { const p = await api('PUT', '/api/products/' + id, body); Object.assign(products.find(x => x.id === id) || {}, p); closeModal(); loadInventory(); toast('Product updated', 'success'); } catch { toast('Error', 'error'); }
+     }
+
+    let invItems = [{ productId: '', qty: 1, unitPrice: 0 }];
+
+    function addInvoiceModal() {
+      invItems = [{ productId: '', qty: 1, unitPrice: 0 }];
+      renderInvoiceModal();
+    }
+
+    function renderInvoiceModal(custId, dueAt) {
+      const itemsHtml = invItems.map((item, idx) =>
+        `<div class="inv-item-row" id="inv-row-${idx}">
+      <select class="form-control" onchange="invProductChange(${idx},this.value)">
+        <option value="">Select product</option>
+        ${products.map(p => `<option value="${p.id}" ${p.id == item.productId ? 'selected' : ''}>${p.name}</option>`).join('')}
+      </select>
+      <input class="form-control" type="number" placeholder="Qty" value="${item.qty}" min="1" onchange="invItems[${idx}].qty=+this.value;updateInvTotal()">
+      <input class="form-control" type="number" placeholder="Unit price" value="${item.unitPrice || ''}" onchange="invItems[${idx}].unitPrice=+this.value;updateInvTotal()">
+      <button class="icon-btn danger" onclick="removeInvItem(${idx})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`
+      ).join('');
+
+      openModal('New Invoice', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Customer</label><select class="form-control" id="fi-cust">${customerOptions(custId)}</select></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input class="form-control" id="fi-due" type="date" value="${dueAt || ''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Line Items</label>
+        <div id="inv-items-wrap">${itemsHtml}</div>
+        <button class="btn btn-secondary" style="margin-top:8px;font-size:12px" onclick="addInvItem()">+ Add Line</button>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:14px;margin-top:4px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--text2)"><span>Subtotal</span><span id="fi-sub">$0</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--text2)"><span>Tax (<span id="fi-tax-rate">15</span>%)</span><span id="fi-tax">$0</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;color:var(--accent3)"><span>Total</span><span id="fi-total">$0</span></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvoice()">Create Invoice</button>
+    </div>
+  `);
+      updateInvTotal();
+      const taxEl = document.getElementById('fi-tax-rate');
+      if (taxEl) taxEl.textContent = settings.taxRate || 15;
+    }
+
+    function invProductChange(idx, productId) {
+      invItems[idx].productId = +productId;
+      const p = products.find(x => x.id === +productId);
+      if (p) { invItems[idx].unitPrice = p.price; }
+      const custId = document.getElementById('fi-cust')?.value;
+      const dueAt = document.getElementById('fi-due')?.value;
+      renderInvoiceModal(+custId, dueAt);
+    }
+
+    function addInvItem() {
+      const custId = document.getElementById('fi-cust')?.value;
+      const dueAt = document.getElementById('fi-due')?.value;
+      invItems.push({ productId: '', qty: 1, unitPrice: 0 });
+      renderInvoiceModal(+custId, dueAt);
+    }
+
+    function removeInvItem(idx) {
+      if (invItems.length === 1) return;
+      const custId = document.getElementById('fi-cust')?.value;
+      const dueAt = document.getElementById('fi-due')?.value;
+      invItems.splice(idx, 1);
+      renderInvoiceModal(+custId, dueAt);
+    }
+
+    function updateInvTotal() {
+      const sub = invItems.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
+      const taxRate = (settings.taxRate || 15) / 100;
+      const tax = sub * taxRate;
+      if (document.getElementById('fi-sub')) {
+        document.getElementById('fi-sub').textContent = fmtMoney(sub);
+        document.getElementById('fi-tax').textContent = fmtMoney(tax);
+        document.getElementById('fi-total').textContent = fmtMoney(sub + tax);
+      }
+    }
+
+    async function saveInvoice() {
+      const body = {
+        customerId: +document.getElementById('fi-cust').value,
+        dueAt: document.getElementById('fi-due').value,
+        items: invItems.filter(i => i.productId).map(i => ({ productId: i.productId, qty: i.qty, unitPrice: i.unitPrice }))
+      };
+      if (!body.items.length) { toast('Add at least one product', 'error'); return; }
+      try { await api('POST', '/api/invoices', body); closeModal(); loadInvoices(); toast('Invoice created', 'success'); } catch { toast('Error', 'error'); }
+    }
+
+    function addUserModal() {
+      openModal('New User', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="fu-name"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="fu-email" type="email"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" id="fu-pass" type="password"></div>
+        <div class="form-group"><label class="form-label">Role</label><select class="form-control" id="fu-role"><option value="sales">Sales Rep</option><option value="warehouse">Warehouse</option><option value="admin">Admin</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Create User</button>
+    </div>
+  `);
+    }
+
+    async function saveUser() {
+      const body = { name: document.getElementById('fu-name').value, email: document.getElementById('fu-email').value, password: document.getElementById('fu-pass').value, role: document.getElementById('fu-role').value };
+      try { await api('POST', '/api/users', body); closeModal(); loadUsers(); toast('User created', 'success'); } catch (e) { toast(e.error || 'Error', 'error'); }
+    }
+
+    async function editUserModal(id) {
+      const users = await api('GET', '/api/users');
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      openModal('Edit User', `
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="eu-name" value="${u.name}"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="eu-email" value="${u.email}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">New Password</label><input class="form-control" id="eu-pass" type="password" placeholder="Leave blank to keep"></div>
+        <div class="form-group"><label class="form-label">Role</label><select class="form-control" id="eu-role"><option value="sales" ${u.role === 'sales' ? 'selected' : ''}>Sales Rep</option><option value="warehouse" ${u.role === 'warehouse' ? 'selected' : ''}>Warehouse</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="updateUser(${id})">Save Changes</button>
+    </div>
+  `);
+    }
+
+    async function updateUser(id) {
+      const body = { name: document.getElementById('eu-name').value, email: document.getElementById('eu-email').value, role: document.getElementById('eu-role').value };
+      const pass = document.getElementById('eu-pass').value;
+      if (pass) body.password = pass;
+      try { await api('PUT', '/api/users/' + id, body); closeModal(); loadUsers(); toast('User updated', 'success'); } catch (e) { toast(e.error || 'Error', 'error'); }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete this user?')) return;
+      try { await api('DELETE', '/api/users/' + id); loadUsers(); toast('User deleted', 'info'); } catch { toast('Error', 'error'); }
+    }
+
+    let scanFrameId;
+    function fakeScan() {
+      openModal('Barcode Scanner', `
+        <div style="text-align:center;padding:20px">
+          <div id="scan-start" style="margin-bottom:20px">
+            <button class="btn btn-primary" onclick="startCameraScan()" style="margin-right:10px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:8px">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Use Camera
+            </button>
+            <button class="btn btn-secondary" onclick="manualSkuEntry()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:8px">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              Manual Entry
+            </button>
+          </div>
+          <div id="scanner-container" style="display:none">
+            <video id="scanner-video" style="width:100%;max-width:400px;border-radius:8px;background:#000" playsinline></video>
+            <canvas id="scanner-canvas" style="display:none"></canvas>
+            <div style="position:absolute;pointer-events:none;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:100px;border:2px solid var(--green);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,0.5)"></div>
+            <div style="margin-top:10px">
+              <button class="btn btn-secondary" onclick="stopCameraScan()">Cancel</button>
+            </div>
+          </div>
+          <div id="manual-entry" style="display:none">
+            <input type="text" id="manual-sku" class="form-control" placeholder="Enter SKU manually" style="margin-bottom:10px">
+            <button class="btn btn-primary" onclick="processManualSku()">Search</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function startCameraScan() {
+      document.getElementById('scan-start').style.display = 'none';
+      const container = document.getElementById('scanner-container');
+      const video = document.getElementById('scanner-video');
+      container.style.display = 'block';
+      
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(stream => {
+          video.srcObject = stream;
+          video.play();
+          window.currentStream = stream;
+          scanFrame();
+        })
+        .catch(err => {
+          toast('Camera access denied or not available', 'error');
+          document.getElementById('scan-start').style.display = 'block';
+          container.style.display = 'none';
+        });
+    }
+
+    function scanFrame() {
+      const video = document.getElementById('scanner-video');
+      if (!video || video.readyState !== 4) {
+        scanFrameId = requestAnimationFrame(scanFrame);
+        return;
+      }
+      const canvas = document.getElementById('scanner-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imageData.data, imageData.width, imageData.height);
+      if (code) {
+        stopCameraScan();
+        processSku(code.data);
+        return;
+      }
+      scanFrameId = requestAnimationFrame(scanFrame);
+    }
+
+    function stopCameraScan() {
+      cancelAnimationFrame(scanFrameId);
+      if (window.currentStream) {
+        window.currentStream.getTracks().forEach(track => track.stop());
+        window.currentStream = null;
+      }
+      closeModal();
+    }
+
+    function manualSkuEntry() {
+      document.getElementById('scan-start').style.display = 'none';
+      document.getElementById('manual-entry').style.display = 'block';
+    }
+
+    function processManualSku() {
+      const sku = document.getElementById('manual-sku').value;
+      if (!sku) {
+        toast('Please enter a SKU', 'error');
+        return;
+      }
+      processSku(sku);
+    }
+
+    function processSku(sku) {
+      const p = products.find(x => x.sku.toLowerCase() === sku.toLowerCase());
+      if (p) {
+        toast(`Found: ${p.name} — ${p.stock} ${p.unit} in stock`, 'success');
+        editProductModal(p.id);
+      } else {
+        toast('SKU not found: ' + sku, 'error');
+        fakeScan();
+      }
+    }
+
+    function toast(msg, type = 'info') {
+      const icons = {
+        success: '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>',
+        error: '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+        info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+      };
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icons[type]}</svg>${msg}`;
+      document.getElementById('toasts').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = 'all .3s'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function fmt(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+      return n?.toLocaleString() || '0';
+    }
+
+    function downloadCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function exportLeadsCSV() {
+      try {
+        const leads = await api('GET', '/api/leads');
+        const stage = document.getElementById('pf-stage')?.value;
+        const from = document.getElementById('pf-from')?.value;
+        const to = document.getElementById('pf-to')?.value;
+        let filtered = leads;
+        if (stage) filtered = filtered.filter(l => l.stage === stage);
+        if (from) filtered = filtered.filter(l => l.createdAt >= from);
+        if (to) filtered = filtered.filter(l => l.createdAt <= to);
+        
+        const csv = 'Lead Title,Customer,Product,Value ($),Stage,Created Date,Rep ID\n' + filtered.map(l => {
+          const c = customers.find(x => x.id === l.customerId);
+          return `"${l.title}","${c?.name || ''}","${l.product || ''}",${l.value},"${l.stage}","${l.createdAt}",${l.repId}`;
+        }).join('\n');
+        downloadCSV(csv, `leads_export_${new Date().toISOString().split('T')[0]}.csv`);
+        toast(`${filtered.length} leads exported`, 'success');
+      } catch { toast('Export failed', 'error'); }
+    }
+
+    async function exportSalesReport() {
+      try {
+        const data = await api('GET', '/api/dashboard/sales');
+        const leads = await api('GET', '/api/leads');
+        const from = document.getElementById('pf-from')?.value;
+        const to = document.getElementById('pf-to')?.value;
+        
+        let filtered = leads;
+        if (from) filtered = filtered.filter(l => l.createdAt >= from);
+        if (to) filtered = filtered.filter(l => l.createdAt <= to);
+        
+        let csv = 'Sales Report Summary\n';
+        csv += `Generated,${new Date().toLocaleString()}\n`;
+        csv += `Date Range,${from || 'All'} to ${to || 'All'}\n`;
+        csv += `Total Pipeline Value,$${data.totalPipeline.toLocaleString()}\n`;
+        csv += `Won Value,$${data.wonValue.toLocaleString()}\n`;
+        csv += `Total Leads,${data.totalLeads}\n`;
+        csv += `Won Deals,${data.wonCount}\n\n`;
+        
+        csv += 'Pipeline by Stage\nStage,Count,Value ($)\n';
+        data.byStage.forEach(s => {
+          csv += `"${s.stage}",${s.count},${s.value}\n`;
+        });
+        
+        csv += '\nPipeline by Product\nProduct,Count,Value ($)\n';
+        data.byProduct.forEach(p => {
+          csv += `"${p.product}",${p.count},${p.value}\n`;
+        });
+        
+        downloadCSV(csv, `sales_report_${new Date().toISOString().split('T')[0]}.csv`);
+        toast('Sales report exported', 'success');
+      } catch { toast('Export failed', 'error'); }
+    }
+
+    async function exportInventoryCSV() {
+      try {
+        const prods = await api('GET', '/api/products');
+        const csv = 'Inventory Report\n';
+        csv += `Generated,${new Date().toLocaleString()}\n\n`;
+        csv += 'Product Name,SKU,Category,Stock Level,Min Stock,Unit,Price ($),Status\n';
+        
+        prods.forEach(p => {
+          const status = p.stock <= p.minStock && p.unit !== 'license' ? 'Low Stock' : p.stock > 0 ? 'In Stock' : 'Out of Stock';
+          csv += `"${p.name}","${p.sku}","${p.category}",${p.stock},${p.minStock},"${p.unit}",${p.price},"${status}"\n`;
+        });
+        
+        downloadCSV(csv, `inventory_report_${new Date().toISOString().split('T')[0]}.csv`);
+        toast('Inventory report exported', 'success');
+      } catch { toast('Export failed', 'error'); }
+    }
+
+    async function exportInvoicesCSV() {
+      try {
+        const invs = await api('GET', '/api/invoices');
+        const csv = 'Invoice Report\n';
+        csv += `Generated,${new Date().toLocaleString()}\n\n`;
+        csv += 'Invoice Number,Customer,Subtotal ($),Tax ($),Total ($),Status,Created Date,Due Date\n';
+        
+        invs.forEach(inv => {
+          const c = customers.find(x => x.id === inv.customerId);
+          csv += `"${inv.number}","${c?.name || 'Unknown'}",${inv.subtotal},${inv.tax},${inv.total},"${inv.status}","${inv.createdAt}","${inv.dueAt || ''}"\n`;
+        });
+        
+        downloadCSV(csv, `invoices_report_${new Date().toISOString().split('T')[0]}.csv`);
+        toast('Invoice report exported', 'success');
+      } catch { toast('Export failed', 'error'); }
+    }
+
+    async function exportPipelineCSV() {
+      try {
+        const leads = await api('GET', '/api/leads');
+        const stage = document.getElementById('pf-stage')?.value;
+        const from = document.getElementById('pf-from')?.value;
+        const to = document.getElementById('pf-to')?.value;
+        let filtered = leads;
+        if (stage) filtered = filtered.filter(l => l.stage === stage);
+        if (from) filtered = filtered.filter(l => l.createdAt >= from);
+        if (to) filtered = filtered.filter(l => l.createdAt <= to);
+        const byStage = {};
+        filtered.forEach(l => {
+          if (!byStage[l.stage]) byStage[l.stage] = { count: 0, value: 0 };
+          byStage[l.stage].count++;
+          byStage[l.stage].value += l.value;
+        });
+        const csv = 'Stage,Count,Total Value\n' + Object.entries(byStage).map(([stage, d]) => `"${stage}",${d.count},${d.value}`).join('\n');
+        downloadCSV(csv, 'pipeline.csv');
+        toast('Pipeline exported', 'success');
+      } catch { toast('Export failed', 'error'); }
+    }
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function printInvoice(invId) {
+      const invs = document.getElementById('invoices-tbody');
+      api('GET', '/api/invoices').then(invs => {
+        const inv = invs.find(i => i.id === invId);
+        if (!inv) return;
+        const customer = customers.find(c => c.id === inv.customerId);
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${inv.number}</title><style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { font-family: 'Helvetica Neue', Arial, sans-serif; padding: 40px; color: #1a1a2e; line-height: 1.6; }
+          .header { display: flex; justify-content: space-between; margin-bottom: 40px; }
+          .company { font-size: 24px; font-weight: bold; color: #7c6aff; }
+          .invoice-title { font-size: 32px; color: #333; }
+          .meta { margin: 20px 0; }
+          .meta-row { display: flex; justify-content: space-between; margin: 8px 0; }
+          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+          th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+          th { background: #f8f8f8; font-weight: 600; }
+          .totals { margin-top: 20px; }
+          .totals-row { display: flex; justify-content: space-between; padding: 8px 0; }
+          .total-final { font-size: 20px; font-weight: bold; color: #7c6aff; border-top: 2px solid #333; padding-top: 12px; }
+          .footer { margin-top: 60px; text-align: center; color: #888; font-size: 12px; }
+          @media print { body { padding: 20px; } }
+        </style></head><body>
+          <div class="header">
+            <div>
+              <div class="company">${settings.company}</div>
+              <div>Invoice ${inv.number}</div>
+            </div>
+            <div class="invoice-title" style="text-align:right">INVOICE</div>
+          </div>
+          <div class="meta">
+            <div class="meta-row"><span><b>Date:</b> ${inv.createdAt}</span></div>
+            <div class="meta-row"><span><b>Due Date:</b> ${inv.dueAt}</span></div>
+            <div class="meta-row"><span><b>Status:</b> ${inv.status.toUpperCase()}</span></div>
+          </div>
+          <div class="meta">
+            <div><b>Bill To:</b></div>
+            <div>${customer?.name || 'N/A'}</div>
+            <div>${customer?.company || ''}</div>
+            <div>${customer?.address || ''}</div>
+            <div>${customer?.email || ''}</div>
+          </div>
+          <table><thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead><tbody>
+            ${inv.items.map(i => {
+              const p = products.find(pr => pr.id === i.productId);
+              return `<tr><td>${p?.name || 'Product ' + i.productId}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${fmtMoney(i.unitPrice)}</td><td style="text-align:right">${fmtMoney(i.qty * i.unitPrice)}</td></tr>`;
+            }).join('')}
+          </tbody></table>
+          <div class="totals">
+            <div class="totals-row"><span>Subtotal</span><span>${fmtMoney(inv.subtotal)}</span></div>
+            <div class="totals-row"><span>Tax (${settings.taxRate}%)</span><span>${fmtMoney(inv.tax)}</span></div>
+            <div class="totals-row total-final"><span>TOTAL</span><span>${fmtMoney(inv.total)}</span></div>
+          </div>
+          <div class="footer">Thank you for your business!</div>
+        </body></html>`);
+        printWindow.document.close();
+        printWindow.print();
+      });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // Session restoration function
+    function restoreSession() {
+      const savedToken = localStorage.getItem('nexus_token');
+      const savedUser = localStorage.getItem('nexus_user');
+      
+      if (savedToken && savedUser) {
+        try {
+          // Verify token is still valid by calling auth/me endpoint
+          fetch(API + '/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + savedToken }
+          }).then(response => {
+            if (response.ok) {
+              // Token is valid, restore session
+              token = savedToken;
+              currentUser = JSON.parse(savedUser);
+              document.getElementById('login-screen').style.display = 'none';
+              initApp();
+            } else {
+              // Token is invalid, clear stored session
+              localStorage.removeItem('nexus_token');
+              localStorage.removeItem('nexus_user');
+            }
+          }).catch(() => {
+            // On error, clear stored session
+            localStorage.removeItem('nexus_token');
+            localStorage.removeItem('nexus_user');
+          });
+        } catch (e) {
+          // If JSON parsing fails, clear stored session
+          localStorage.removeItem('nexus_token');
+          localStorage.removeItem('nexus_user');
+        }
+      }
+    }
+
+    // Restore session on page load
+    window.addEventListener('DOMContentLoaded', restoreSession);
+  </script>
+</body>
+
+</html>
